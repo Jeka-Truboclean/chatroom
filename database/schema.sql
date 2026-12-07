@@ -1,6 +1,8 @@
 CREATE DATABASE IF NOT EXISTS chatroom
     CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
 
+ALTER DATABASE chatroom CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
+
 USE chatroom;
 
 CREATE TABLE IF NOT EXISTS users (

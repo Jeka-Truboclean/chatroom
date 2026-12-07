@@ -19,6 +19,7 @@ def json_field(name):
     value = data.get(name) if isinstance(data, dict) else None
     return value if isinstance(value, str) else ""
 
+
 def login_required(view):
     @wraps(view)
     def wrapper(*args, **kwargs):
@@ -43,9 +44,11 @@ def not_found(_):
 def wrong_method(_):
     return error("Wrong request method.", 405)
 
+
 @app.errorhandler(500)
 def server_error(_):
     return error("Something went wrong on the server.", 500)
+
 
 @app.post("/register")
 def register():
@@ -56,6 +59,7 @@ def register():
     if not db.create_user(username, generate_password_hash(password)):
         return error("That username is already taken.", 409)
     return jsonify(message="Account created."), 201
+
 
 @app.post("/login")
 def login():
@@ -72,10 +76,12 @@ def login():
     session["username"] = username
     return jsonify(username=username)
 
+
 @app.post("/logout")
 def logout():
     session.clear()
     return jsonify(message="Logged out.")
+
 
 @app.post("/messages")
 @login_required
@@ -86,6 +92,7 @@ def send_message():
     db.add_message(session["username"], content)
     return jsonify(message="Sent."), 201
 
+
 @app.get("/messages")
 @login_required
 def get_messages():
@@ -94,6 +101,7 @@ def get_messages():
     for row in rows:
         row["sent_at"] = row["sent_at"].isoformat(timespec="seconds")
     return jsonify(rows)
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=config.SERVER_PORT)

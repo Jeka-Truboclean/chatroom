@@ -1,16 +1,20 @@
-import os
 import mysql.connector
+from mysql.connector import errorcode
+
+import config
 
 
 class DatabaseError(Exception):
     pass
 
+
 def get_db():
     return mysql.connector.connect(
-        host="127.0.0.1",
-        user="chatroom_app",
-        password=os.environ["MYSQL_PASSWORD"],
-        database="chatroom",
+        host=config.DB_HOST,
+        port=config.DB_PORT,
+        user=config.DB_USER,
+        password=config.DB_PASSWORD,
+        database=config.DB_NAME,
     )
 
 
@@ -19,12 +23,13 @@ def create_user(username, password_hash):
         with get_db() as db:
             with db.cursor() as cursor:
                 cursor.execute(
-                    "INSERT INTO users (username, password_hash) VALUES (%s, %s)",
+                    "INSERT INTO users (username, password_hash) "
+                    "VALUES (%s, %s)",
                     (username, password_hash),
                 )
             db.commit()
     except mysql.connector.IntegrityError as exc:
-        if exc.errno == 1062:  # Duplicate username
+        if exc.errno == errorcode.ER_DUP_ENTRY:
             return False
         raise DatabaseError("Could not create user.") from exc
     except mysql.connector.Error as exc:
@@ -38,7 +43,8 @@ def find_user(username):
         with get_db() as db:
             with db.cursor(dictionary=True) as cursor:
                 cursor.execute(
-                    "SELECT username, password_hash FROM users WHERE username = %s",
+                    "SELECT username, password_hash FROM users "
+                    "WHERE username = %s",
                     (username,),
                 )
                 return cursor.fetchone()

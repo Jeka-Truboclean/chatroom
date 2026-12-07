@@ -69,6 +69,7 @@ def log_in_or_register(session):
         else:
             print(result["error"])
 
+
 def main():
     with requests.Session() as session:
         username = None
